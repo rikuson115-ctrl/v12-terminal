@@ -1,14 +1,4 @@
-var CACHE_NAME = 'v12-garage-terminal-v1';
-var urlsToCache = [
-  './',
-  './index.html',
-  './manifest.json',
-  './assets/icon-180.png',
-  './assets/icon-512.png'
-];
-self.addEventListener('install', function(event) {
-  event.waitUntil(caches.open(CACHE_NAME).then(function(cache) { return cache.addAll(urlsToCache); }));
-});
-self.addEventListener('fetch', function(event) {
-  event.respondWith(caches.match(event.request).then(function(response) { return response || fetch(event.request); }));
-});
+var CACHE="v12-ultimate-3.0.0";var FILES=["./", "./index.html", "./style.css", "./data.js", "./app.js", "./manifest.json", "./sw.js", "./assets/car-01.jpg", "./assets/car-02.jpg", "./assets/car-03.jpg", "./assets/car-04.jpg", "./assets/car-05.jpg", "./assets/car-06.jpg", "./assets/car-07.jpg", "./assets/car-08.jpg", "./assets/car-09.jpg", "./assets/car-10.jpg", "./assets/icon-180.png", "./assets/icon-192.png", "./assets/icon-512.png"];
+self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES)}).then(function(){return self.skipWaiting()}))});
+self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k.indexOf("v12-ultimate-")===0&&k!==CACHE}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
+self.addEventListener("fetch",function(e){if(e.request.method!=="GET"||new URL(e.request.url).origin!==self.location.origin||FILES.map(function(p){return new URL(p,self.location.href).href}).indexOf(e.request.url)<0)return;e.respondWith(caches.open(CACHE).then(function(c){return c.match(e.request).then(function(r){return r||fetch(e.request)})}))});
