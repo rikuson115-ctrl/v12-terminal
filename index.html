@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>V12 Garage Terminal</title>
+  <meta name="theme-color" content="#ff7a00">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="V12 Terminal">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <style>
+    :root {
+      --bg: #090909;
+      --panel: rgba(22,22,24,0.96);
+      --panel2: rgba(34,34,38,0.98);
+      --text: #f6f2eb;
+      --muted: #b9b0a4;
+      --line: rgba(255,255,255,0.11);
+      --accent: #ff7a00;
+      --accent-soft: rgba(255,122,0,0.18);
+      --good: #4ad26b;
+      --warn: #ffd14a;
+      --danger: #ff5a5a;
+      --shadow: 0 14px 30px rgba(0,0,0,0.45);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: radial-gradient(circle at top left, rgba(255,122,0,0.18), transparent 26%), linear-gradient(180deg, #0a0a0c 0%, #0f1012 55%, #070708 100%);
+      color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      min-height: 100%;
+    }
+    body { padding: env(safe-area-inset-top) 12px calc(12px + env(safe-area-inset-bottom)); }
+    .app { max-width: 430px; margin: 0 auto; }
+    .hero {
+      position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 22px; padding: 16px 16px 14px; background:
+      linear-gradient(135deg, rgba(255,122,0,0.13), transparent 42%),
+      linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)),
+      var(--panel);
+      box-shadow: var(--shadow);
+    }
+    .hero:before, .panel:before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: linear-gradient(135deg, transparent 0 46%, rgba(255,255,255,0.06) 46% 47%, transparent 47% 100%);
+      opacity: 0.4;
+    }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+    .title { margin: 6px 0 4px; font-size: 24px; font-weight: 800; letter-spacing: 0.03em; }
+    .subtitle { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .chip-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .chip { padding: 7px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid var(--line); background: rgba(255,255,255,0.04); }
+    .clock-card { margin-top: 14px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+    .time { font-size: 44px; font-weight: 800; line-height: 0.9; letter-spacing: 0.01em; }
+    .date { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .mode-badge { align-self: center; background: linear-gradient(180deg, rgba(255,122,0,0.18), rgba(255,122,0,0.06)); border: 1px solid rgba(255,122,0,0.28); color: #ffd2a3; padding: 8px 11px; border-radius: 14px; font-size: 11px; font-weight: 800; text-align: right; }
+    .panel {
+      position: relative; overflow: hidden; margin-top: 12px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)), var(--panel2); box-shadow: var(--shadow); padding: 14px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 16px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .section-note { color: var(--muted); font-size: 11px; margin-top: -5px; margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+    .stat {
+      border: 1px solid var(--line); border-radius: 18px; padding: 12px; background: rgba(0,0,0,0.18);
+    }
+    .stat .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; }
+    .stat .value { margin-top: 8px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .stat .sub { margin-top: 6px; color: var(--muted); font-size: 12px; }
+    .accent { color: var(--accent); }
+    .good { color: var(--good); }
+    .warn { color: var(--warn); }
+    .danger { color: var(--danger); }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .row-between { display:flex; justify-content: space-between; gap: 8px; align-items:center; }
+    .button-row { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+    button, input, textarea, select {
+      font: inherit;
+    }
+    .btn {
+      display: inline-flex; justify-content: center; align-items: center; gap: 6px; border: 0; border-radius: 16px; padding: 14px 14px; font-size: 14px; font-weight: 800; color: #121212; background: linear-gradient(180deg, #ffab52, var(--accent)); box-shadow: 0 10px 20px rgba(255,122,0,0.25);
+    }
+    .btn.secondary { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+    .btn.small { padding: 10px 12px; border-radius: 12px; font-size: 12px; }
+    .timer-display { font-size: 42px; font-weight: 800; text-align: center; margin: 8px 0 12px; }
+    .progress { height: 12px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .progress > span { display:block; height: 100%; width: 0%; background: linear-gradient(90deg, #ffab52, var(--accent)); }
+    .calculator-grid { display:grid; grid-template-columns: repeat(2,1fr); gap:10px; }
+    .field { display:flex; flex-direction:column; gap:6px; }
+    .field label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+    .field input, .field textarea, .field select {
+      width: 100%; background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 12px;
+    }
+    .result-box {
+      margin-top: 10px; border: 1px solid rgba(255,122,0,0.25); background: rgba(255,122,0,0.08); border-radius: 16px; padding: 12px;
+    }
+    .result-big { font-size: 30px; font-weight: 800; }
+    .memo-area { min-height: 120px; resize: vertical; }
+    .quick-actions { display:grid; grid-template-columns: repeat(3,1fr); gap:8px; }
+    .quick-card {
+      border: 1px solid var(--line); border-radius: 16px; padding: 12px 10px; text-align: center; background: rgba(255,255,255,0.04);
+    }
+    .quick-card .kicker { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+    .quick-card .qv { margin-top: 8px; font-size: 18px; font-weight: 800; }
+    .footer-note { text-align: center; color: var(--muted); font-size: 11px; margin: 16px 8px 8px; }
+    .tabbar {
+      position: sticky; bottom: 8px; z-index: 5; margin-top: 14px; border: 1px solid var(--line); background: rgba(12,12,14,0.92); backdrop-filter: blur(12px); border-radius: 20px; display:grid; grid-template-columns: repeat(4,1fr); gap:6px; padding: 8px; box-shadow: var(--shadow);
+    }
+    .tabbar button { border:0; background: transparent; color: var(--muted); padding: 10px 4px; border-radius: 14px; font-size: 11px; font-weight: 800; }
+    .tabbar button.active { background: linear-gradient(180deg, rgba(255,122,0,0.22), rgba(255,122,0,0.10)); color: #ffd8b1; }
+    .screen { display: none; }
+    .screen.active { display:block; }
+    .theme-pills { display:flex; gap:8px; flex-wrap: wrap; }
+    .pill { width: 30px; height: 30px; border-radius: 50%; border:2px solid rgba(255,255,255,0.25); cursor:pointer; }
+    .theme-orange { background:#ff7a00; }
+    .theme-green { background:#7fdc4c; }
+    .theme-yellow { background:#ffd12e; }
+    .theme-red { background:#ff5533; }
+    .install-note { margin-top: 10px; padding: 10px 12px; border-radius: 14px; font-size: 12px; line-height: 1.5; background: rgba(255,255,255,0.05); border:1px solid var(--line); }
+    .small-muted { font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div id="home" class="screen active">
+    <div class="hero">
+      <div class="eyebrow">V12 GARAGE TERMINAL</div>
+      <div class="title">Lamborghini Inspired</div>
+      <div class="subtitle">iPhone 6向けの軽量ホーム画面。卓上時計・集中タイマー・電気計算・メモを1台に集約。</div>
+      <div class="chip-row">
+        <div class="chip">iPhone 6 Ready</div>
+        <div class="chip">Offline First</div>
+        <div class="chip">4.7 inch Optimized</div>
+      </div>
+      <div class="clock-card">
+        <div>
+          <div id="clock" class="time">00:00</div>
+          <div id="date" class="date">----/--/--</div>
+        </div>
+        <div id="focusBadge" class="mode-badge">FOCUS<br><span id="focusMini">Ready</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Quick Status</h2>
+      <div class="grid-2">
+        <div class="stat">
+          <div class="label">Focus Timer</div>
+          <div id="quickTimer" class="value accent">25:00</div>
+          <div class="sub">次の集中セッション</div>
+        </div>
+        <div class="stat">
+          <div class="label">Stopwatch</div>
+          <div id="quickStopwatch" class="value">00:00</div>
+          <div class="sub">試験・点検の経過確認</div>
+        </div>
+        <div class="stat">
+          <div class="label">3φ Power</div>
+          <div id="quickCalcKw" class="value">--</div>
+          <div class="sub">最後の計算結果</div>
+        </div>
+        <div class="stat">
+          <div class="label">My Memo</div>
+          <div id="memoCount" class="value">0</div>
+          <div class="sub">保存済みメモ行数</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Driver Controls</h2>
+      <div class="quick-actions">
+        <div class="quick-card" onclick="switchTab('timer')">
+          <div class="kicker">Focus</div>
+          <div class="qv">25min</div>
+        </div>
+        <div class="quick-card" onclick="switchTab('calc')">
+          <div class="kicker">3φ Calc</div>
+          <div class="qv">kW</div>
+        </div>
+        <div class="quick-card" onclick="switchTab('memo')">
+          <div class="kicker">Memo</div>
+          <div class="qv">LOCAL</div>
+        </div>
+      </div>
+      <div class="install-note">
+        <strong>使い方:</strong> Safariで開いて、共有 → <strong>ホーム画面に追加</strong>。PWAとしてアイコン起動できるよ。<br>
+        <span class="small-muted">※ ランボルギーニ風の世界観で作ったオリジナルUI。公式ロゴは未使用。</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="timer" class="screen">
+    <div class="panel">
+      <h2>Focus Timer</h2>
+      <div class="section-note">25分・5分・15分のプリセット。卓上での作業管理向け。</div>
+      <div id="timerDisplay" class="timer-display">25:00</div>
+      <div class="progress"><span id="timerProgress"></span></div>
+      <div class="button-row" style="margin-top:12px;">
+        <button class="btn" onclick="startTimer()">Start</button>
+        <button class="btn secondary" onclick="pauseTimer()">Pause</button>
+        <button class="btn secondary" onclick="resetTimer()">Reset</button>
+        <button class="btn secondary" onclick="togglePreset()">Preset</button>
+      </div>
+      <div class="chip-row">
+        <div class="chip">25min Focus</div>
+        <div class="chip">05min Break</div>
+        <div class="chip">15min Short Task</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Stopwatch</h2>
+      <div id="stopwatchDisplay" class="timer-display">00:00</div>
+      <div class="button-row">
+        <button class="btn" onclick="startStopwatch()">Start</button>
+        <button class="btn secondary" onclick="pauseStopwatch()">Pause</button>
+        <button class="btn secondary" onclick="resetStopwatch()">Reset</button>
+        <button class="btn secondary" onclick="lapStopwatch()">Lap</button>
+      </div>
+      <div id="lapList" class="install-note">ラップ記録なし</div>
+    </div>
+  </div>
+
+  <div id="calc" class="screen">
+    <div class="panel">
+      <h2>Electrical Toolbox</h2>
+      <div class="section-note">プロデューサー向けの電気・通信系の簡易計算。</div>
+      <div class="calculator-grid">
+        <div class="field">
+          <label>Voltage [V]</label>
+          <input id="vInput" type="number" inputmode="decimal" placeholder="200">
+        </div>
+        <div class="field">
+          <label>Current [A]</label>
+          <input id="iInput" type="number" inputmode="decimal" placeholder="10">
+        </div>
+        <div class="field">
+          <label>Power Factor</label>
+          <input id="pfInput" type="number" inputmode="decimal" step="0.01" placeholder="0.8">
+        </div>
+        <div class="field">
+          <label>Power [kW]</label>
+          <input id="pInput" type="number" inputmode="decimal" step="0.1" placeholder="5.5">
+        </div>
+      </div>
+      <div class="button-row" style="margin-top:12px;">
+        <button class="btn" onclick="calcThreePhasePower()">3φ kW 計算</button>
+        <button class="btn secondary" onclick="calcThreePhaseCurrent()">3φ A 計算</button>
+      </div>
+      <div class="result-box">
+        <div class="label">Result</div>
+        <div id="calcResult" class="result-big">--</div>
+        <div id="calcSub" class="small-muted">√3 × V × I × cosφ を使用</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Quick Converter</h2>
+      <div class="button-row">
+        <button class="btn secondary small" onclick="copyText('0x10 = 16')">HEX 0x10</button>
+        <button class="btn secondary small" onclick="copyText('0xFF = 255')">HEX 0xFF</button>
+        <button class="btn secondary small" onclick="copyText('19200 bps')">19200bps</button>
+        <button class="btn secondary small" onclick="copyText('RTU / 2-wire / No parity')">Modbus RTU</button>
+      </div>
+      <div class="install-note" id="copyStatus">タップするとクリップボードへコピー。</div>
+    </div>
+  </div>
+
+  <div id="memo" class="screen">
+    <div class="panel">
+      <h2>Memo Garage</h2>
+      <div class="section-note">端末内保存のローカルメモ。日々の試験メモやアイデア記録に。</div>
+      <div class="field">
+        <label>Local Memo</label>
+        <textarea id="memoArea" class="memo-area" placeholder="ここにメモを入力...&#10;・点検項目&#10;・試験時刻&#10;・気づき"></textarea>
+      </div>
+      <div class="button-row" style="margin-top:12px;">
+        <button class="btn" onclick="saveMemo()">Save</button>
+        <button class="btn secondary" onclick="clearMemo()">Clear</button>
+      </div>
+      <div id="saveInfo" class="install-note">保存するとこのiPhone内のローカルストレージへ記録されます。</div>
+    </div>
+
+    <div class="panel">
+      <h2>Color Theme</h2>
+      <div class="section-note">ランボルギーニ風カラーを切り替え。</div>
+      <div class="theme-pills">
+        <div class="pill theme-orange" onclick="setTheme('#ff7a00')"></div>
+        <div class="pill theme-green" onclick="setTheme('#7fdc4c')"></div>
+        <div class="pill theme-yellow" onclick="setTheme('#ffd12e')"></div>
+        <div class="pill theme-red" onclick="setTheme('#ff5533')"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <button id="tab-home" class="active" onclick="switchTab('home')">HOME</button>
+    <button id="tab-timer" onclick="switchTab('timer')">TIMER</button>
+    <button id="tab-calc" onclick="switchTab('calc')">CALC</button>
+    <button id="tab-memo" onclick="switchTab('memo')">MEMO</button>
+  </div>
+
+  <div class="footer-note">V12 Garage Terminal / Lamborghini-inspired productivity dashboard for iPhone 6</div>
+</div>
+<script>
+(function(){
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  var timerPresets = [25*60, 5*60, 15*60];
+  var timerPresetNames = ['FOCUS 25', 'BREAK 05', 'TASK 15'];
+  var timerIndex = 0;
+  var timerRemaining = timerPresets[0];
+  var timerTotal = timerPresets[0];
+  var timerInterval = null;
+  var stopwatchSeconds = 0;
+  var stopwatchInterval = null;
+  var laps = [];
+
+  window.switchTab = function(id){
+    var screens = document.querySelectorAll('.screen');
+    for (var i=0;i<screens.length;i++) screens[i].classList.remove('active');
+    document.getElementById(id).classList.add('active');
+    var tabs = document.querySelectorAll('.tabbar button');
+    for (var j=0;j<tabs.length;j++) tabs[j].classList.remove('active');
+    document.getElementById('tab-' + id).classList.add('active');
+  };
+
+  function updateClock(){
+    var now = new Date();
+    document.getElementById('clock').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    document.getElementById('date').textContent = now.getFullYear() + '/' + pad(now.getMonth()+1) + '/' + pad(now.getDate()) + '  ' + ['日','月','火','水','木','金','土'][now.getDay()] + '曜日';
+  }
+  updateClock(); setInterval(updateClock, 1000);
+
+  function renderTimer(){
+    var m = Math.floor(timerRemaining/60), s = timerRemaining%60;
+    var text = pad(m) + ':' + pad(s);
+    document.getElementById('timerDisplay').textContent = text;
+    document.getElementById('quickTimer').textContent = text;
+    document.getElementById('focusMini').textContent = timerPresetNames[timerIndex];
+    var progress = timerTotal ? ((timerTotal - timerRemaining) / timerTotal) * 100 : 0;
+    document.getElementById('timerProgress').style.width = progress + '%';
+  }
+  renderTimer();
+
+  window.startTimer = function(){
+    if (timerInterval) return;
+    timerInterval = setInterval(function(){
+      if (timerRemaining > 0) {
+        timerRemaining--;
+        renderTimer();
+      } else {
+        clearInterval(timerInterval); timerInterval = null;
+        alert('タイマー完了！');
+      }
+    }, 1000);
+  };
+  window.pauseTimer = function(){ if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }};
+  window.resetTimer = function(){ pauseTimer(); timerRemaining = timerPresets[timerIndex]; timerTotal = timerPresets[timerIndex]; renderTimer(); };
+  window.togglePreset = function(){ timerIndex = (timerIndex + 1) % timerPresets.length; resetTimer(); };
+
+  function renderStopwatch(){
+    var m = Math.floor(stopwatchSeconds/60), s = stopwatchSeconds%60;
+    var text = pad(m) + ':' + pad(s);
+    document.getElementById('stopwatchDisplay').textContent = text;
+    document.getElementById('quickStopwatch').textContent = text;
+  }
+  renderStopwatch();
+  window.startStopwatch = function(){ if (stopwatchInterval) return; stopwatchInterval = setInterval(function(){ stopwatchSeconds++; renderStopwatch(); }, 1000); };
+  window.pauseStopwatch = function(){ if (stopwatchInterval){ clearInterval(stopwatchInterval); stopwatchInterval = null; } };
+  window.resetStopwatch = function(){ pauseStopwatch(); stopwatchSeconds = 0; laps = []; renderStopwatch(); renderLaps(); };
+  window.lapStopwatch = function(){ laps.unshift(document.getElementById('stopwatchDisplay').textContent); renderLaps(); };
+  function renderLaps(){
+    document.getElementById('lapList').innerHTML = laps.length ? laps.map(function(l,idx){ return '<div>Lap ' + (laps.length-idx) + ': ' + l + '</div>'; }).join('') : 'ラップ記録なし';
+  }
+
+  window.calcThreePhasePower = function(){
+    var V = parseFloat(document.getElementById('vInput').value || 0);
+    var I = parseFloat(document.getElementById('iInput').value || 0);
+    var PF = parseFloat(document.getElementById('pfInput').value || 0);
+    if (!V || !I || !PF) return;
+    var kw = 1.732 * V * I * PF / 1000;
+    document.getElementById('calcResult').textContent = kw.toFixed(2) + ' kW';
+    document.getElementById('calcSub').textContent = '3相有効電力を算出しました。';
+    document.getElementById('quickCalcKw').textContent = kw.toFixed(2) + 'kW';
+    localStorage.setItem('lastKw', kw.toFixed(2) + 'kW');
+  };
+  window.calcThreePhaseCurrent = function(){
+    var V = parseFloat(document.getElementById('vInput').value || 0);
+    var P = parseFloat(document.getElementById('pInput').value || 0);
+    var PF = parseFloat(document.getElementById('pfInput').value || 0);
+    if (!V || !P || !PF) return;
+    var amp = (P * 1000) / (1.732 * V * PF);
+    document.getElementById('calcResult').textContent = amp.toFixed(2) + ' A';
+    document.getElementById('calcSub').textContent = '3相電流を算出しました。';
+  };
+  document.getElementById('quickCalcKw').textContent = localStorage.getItem('lastKw') || '--';
+
+  window.copyText = function(text){
+    var done = function(){ document.getElementById('copyStatus').textContent = 'コピー: ' + text; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ document.getElementById('copyStatus').textContent = text; });
+    } else {
+      document.getElementById('copyStatus').textContent = text;
+    }
+  };
+
+  window.saveMemo = function(){
+    var val = document.getElementById('memoArea').value;
+    localStorage.setItem('v12memo', val);
+    document.getElementById('saveInfo').textContent = '保存しました。';
+    updateMemoCount();
+  };
+  window.clearMemo = function(){
+    document.getElementById('memoArea').value = '';
+    localStorage.removeItem('v12memo');
+    document.getElementById('saveInfo').textContent = 'メモを削除しました。';
+    updateMemoCount();
+  };
+  function updateMemoCount(){
+    var memo = localStorage.getItem('v12memo') || '';
+    document.getElementById('memoArea').value = memo;
+    var lines = memo ? memo.split(/\n/).filter(function(x){ return x.trim() !== ''; }).length : 0;
+    document.getElementById('memoCount').textContent = lines;
+  }
+  updateMemoCount();
+
+  window.setTheme = function(color){
+    document.documentElement.style.setProperty('--accent', color);
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', color);
+    localStorage.setItem('v12theme', color);
+  };
+  var savedTheme = localStorage.getItem('v12theme');
+  if (savedTheme) setTheme(savedTheme);
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function(){ });
+    });
+  }
+})();
+</script>
+</body>
+</html>
